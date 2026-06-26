@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0A0A0F">
+<title>CODE//VAULT</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --void:#0A0A0F;--lunar:#1A1A2E;--panel:#16162A;--panel2:#1E1E36;
+  --lime:#C8FF00;--magenta:#FF00C8;--cyan:#00FFD4;--orange:#FF8800;
+  --white:#E8E8F0;--grey:#6060A0;--border:#2A2A4A;
+  --glow-lime:0 0 8px #C8FF0066,0 0 20px #C8FF0033;
+  --glow-mag:0 0 8px #FF00C866,0 0 20px #FF00C833;
+  --glow-cyan:0 0 8px #00FFD466,0 0 20px #00FFD433;
+  --glow-org:0 0 8px #FF880066,0 0 20px #FF880033;
+  --font:'Space Mono','Courier New',monospace;
+  --code:'Courier Prime',monospace;
+}
+html,body{height:100%;overflow:hidden;background:var(--void);color:var(--white);font-family:var(--font);overscroll-behavior:none}
+body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.07) 2px,rgba(0,0,0,0.07) 4px);pointer-events:none;z-index:9999}
+
+/* ── TOPBAR ── */
+.topbar{position:fixed;top:0;left:0;right:0;height:52px;background:var(--lunar);border-bottom:1px solid var(--lime);box-shadow:var(--glow-lime);display:flex;align-items:center;justify-content:space-between;padding:0 12px;z-index:200}
+.logo{display:flex;align-items:center;gap:8px}
+.logo-svg{width:26px;height:26px}
+.logo-title{font-size:12px;font-weight:700;letter-spacing:.18em;color:var(--lime);text-shadow:var(--glow-lime)}
+.logo-title em{color:var(--magenta);text-shadow:var(--glow-mag);font-style:normal}
+.topbar-right{display:flex;gap:6px;align-items:center}
+
+/* ── ICON BUTTONS ── */
+.ib{width:36px;height:36px;border:1px solid var(--border);background:var(--panel);color:var(--grey);display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:all .15s;flex-shrink:0;position:relative}
+.ib:active,.ib.on{border-color:var(--lime);color:var(--lime);box-shadow:var(--glow-lime);background:#C8FF0011}
+.ib.mag:active,.ib.mag.on{border-color:var(--magenta);color:var(--magenta);box-shadow:var(--glow-mag);background:#FF00C811}
+
+/* ── NAV TABS ── */
+.nav-tabs{position:fixed;top:52px;left:0;right:0;height:42px;background:var(--void);border-bottom:1px solid var(--border);display:flex;z-index:199}
+.nav-tab{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;font-size:8px;font-weight:700;letter-spacing:.14em;color:var(--grey);cursor:pointer;border-bottom:2px solid transparent;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:all .15s}
+.nav-tab.on{color:var(--lime);border-bottom-color:var(--lime);text-shadow:var(--glow-lime)}
+.nav-tab.mag.on{color:var(--magenta);border-bottom-color:var(--magenta);text-shadow:var(--glow-mag)}
+.nav-tab.org.on{color:var(--orange);border-bottom-color:var(--orange);text-shadow:var(--glow-org)}
+.badge{background:var(--panel2);border:1px solid var(--border);font-size:7px;padding:1px 4px;min-width:16px;text-align:center}
+.nav-tab.on .badge{border-color:var(--lime);color:var(--lime)}
+.nav-tab.mag.on .badge{border-color:var(--magenta);color:var(--magenta)}
+.nav-tab.org.on .badge{border-color:var(--orange);color:var(--orange)}
+
+/* ── SEARCH BAR ── */
+.search-wrap{position:fixed;top:94px;left:0;right:0;z-index:198;display:none}
+.search-wrap.on{display:block}
+.search-inner{display:flex;align-items:center;gap:8px;padding:7px 10px;background:var(--panel2);border-bottom:1px solid var(--border)}
+.search-input{flex:1;background:var(--panel);border:1px solid var(--border);outline:none;font-family:var(--font);font-size:11px;color:var(--white);padding:6px 10px;caret-color:var(--lime)}
+.search-input:focus{border-color:var(--lime)}
+.search-input::placeholder{color:var(--grey)}
+
+/* ── SORT DROPDOWN ── */
+.sort-dropdown{position:fixed;top:88px;right:10px;background:var(--lunar);border:1px solid var(--lime);box-shadow:var(--glow-lime);z-index:300;display:none;min-width:140px}
+.sort-dropdown.on{display:block}
+.sort-opt{display:flex;align-items:center;gap:8px;padding:10px 14px;font-size:9px;font-weight:700;letter-spacing:.14em;color:var(--grey);cursor:pointer;border-bottom:1px solid var(--border);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.sort-opt:last-child{border-bottom:none}
+.sort-opt:active{background:var(--panel2)}
+.sort-opt.on{color:var(--lime);text-shadow:var(--glow-lime)}
+.sort-opt.on::before{content:'▸';color:var(--lime)}
+
+/* ── MAIN SCROLL AREA ── */
+.main{position:fixed;top:94px;left:0;right:0;bottom:58px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px;display:flex;flex-direction:column;gap:0}
+.main.search-open{top:136px}
+
+/* ── EMPTY STATE ── */
+.empty{display:flex;flex-direction:column;align-items:center;gap:14px;padding:60px 20px;color:var(--grey);text-align:center}
+.empty svg{opacity:.35}
+.empty-title{font-size:10px;font-weight:700;letter-spacing:.2em}
+.empty-sub{font-size:8px;letter-spacing:.1em;color:#40406A;line-height:1.9;white-space:pre}
+
+/* ── STATS ROW ── */
+.stats-row{display:flex;margin-bottom:10px}
+.stat-box{flex:1;background:var(--panel);border:1px solid var(--border);margin-right:-1px;padding:7px 8px;text-align:center}
+.stat-n{font-size:17px;font-weight:700;color:var(--lime);text-shadow:var(--glow-lime);display:block;line-height:1}
+.stat-l{font-size:7px;letter-spacing:.14em;color:var(--grey);display:block;margin-top:3px}
+
+/* ── CODE CARD ── */
+.code-card{background:var(--panel);border:1px solid var(--border);position:relative;margin-bottom:10px;transition:border-color .2s,box-shadow .2s}
+.code-card::before{content:'';position:absolute;top:-1px;left:-1px;width:11px;height:11px;border-top:2px solid var(--lime);border-left:2px solid var(--lime);z-index:1;pointer-events:none}
+.code-card.archived::before{border-color:var(--magenta)}
+.code-card.glow-active{border-color:var(--lime);animation:glowPulse 3s ease-in-out infinite}
+.code-card.archived{border-color:var(--magenta);opacity:.8}
+@keyframes glowPulse{0%,100%{box-shadow:0 0 6px #C8FF0033,0 0 14px #C8FF0011}50%{box-shadow:0 0 14px #C8FF0066,0 0 28px #C8FF0033}}
+
+/* ── CARD HEADER ── */
+.card-header{display:flex;align-items:center;gap:7px;padding:8px 10px 8px 13px;border-bottom:1px solid var(--border);background:var(--panel2);min-height:44px}
+.card-lang-badge{font-size:7px;font-weight:700;letter-spacing:.12em;padding:2px 6px;border:1px solid var(--border);color:var(--cyan);background:#00FFD410;white-space:nowrap;flex-shrink:0}
+.card-name-input{flex:1;background:transparent;border:none;outline:none;font-family:var(--font);font-size:11px;font-weight:700;color:var(--white);letter-spacing:.05em;caret-color:var(--lime);min-width:0}
+.card-name-input::placeholder{color:var(--grey)}
+.card-header-btns{display:flex;gap:3px;flex-shrink:0}
+
+/* mini buttons */
+.mb{width:29px;height:29px;border:1px solid var(--border);background:var(--panel);color:var(--grey);display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:all .12s;flex-shrink:0}
+.mb:active{transform:scale(.88)}
+.mb.copy:active{border-color:var(--cyan);color:var(--cyan);box-shadow:var(--glow-cyan)}
+.mb.arch:active{border-color:var(--magenta);color:var(--magenta)}
+.mb.del:active{border-color:#FF4444;color:#FF4444}
+.mb.restore:active{border-color:var(--lime);color:var(--lime)}
+.mb.minimize:active{border-color:var(--orange);color:var(--orange)}
+.mb.minimize.on{border-color:var(--orange);color:var(--orange);box-shadow:var(--glow-org)}
+
+/* folder assign btn */
+.mb.folder-assign:active{border-color:var(--orange);color:var(--orange)}
+
+/* ── LANG SELECTOR ── */
+.lang-row{display:flex;overflow-x:auto;scrollbar-width:none;padding:6px 10px;border-bottom:1px solid var(--border);gap:0}
+.lang-row::-webkit-scrollbar{display:none}
+.lang-chip{font-family:var(--font);font-size:7px;font-weight:700;letter-spacing:.1em;padding:3px 8px;border:1px solid var(--border);margin-right:-1px;color:var(--grey);background:transparent;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:all .1s}
+.lang-chip.on{color:var(--cyan);border-color:var(--cyan);background:#00FFD410;z-index:1;position:relative}
+
+/* ── CODE BODY — LINE NUMBERS INSIDE ── */
+.code-body{display:flex;position:relative;background:#0D0D1A;height:220px;overflow:hidden}
+.line-nums{flex-shrink:0;width:34px;padding:10px 0;font-family:var(--code);font-size:12px;line-height:1.65;color:#30304A;text-align:right;padding-right:6px;overflow:hidden;user-select:none;pointer-events:none;background:#0A0A16;border-right:1px solid #1E1E30}
+.code-textarea{flex:1;height:100%;background:#0D0D1A;border:none;outline:none;font-family:var(--code);font-size:12px;line-height:1.65;color:#C8D0E8;padding:10px 10px 10px 10px;resize:none;caret-color:var(--lime);-webkit-overflow-scrolling:touch;tab-size:2;overflow-y:scroll}
+.code-textarea::placeholder{color:#30304A}
+.code-textarea::-webkit-scrollbar{width:3px}
+.code-textarea::-webkit-scrollbar-thumb{background:var(--border)}
+
+/* minimised state: code body hidden */
+.code-card.minimised .code-body{display:none}
+.code-card.minimised .lang-row{display:none}
+.code-card.minimised .card-footer{display:none}
+
+/* ── CARD FOOTER ── */
+.card-footer{display:flex;justify-content:space-between;align-items:center;padding:5px 10px;border-top:1px solid var(--border);background:var(--panel2)}
+.card-meta{font-size:7px;letter-spacing:.1em;color:#40406A}
+.card-meta span{color:var(--grey)}
+
+/* ── FOLDER FOLDER ── */
+.folder-wrap{margin-bottom:10px}
+.folder-header{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--panel2);border:1px solid var(--border);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;position:relative}
+.folder-header::before{content:'';position:absolute;top:-1px;left:-1px;width:10px;height:10px;border-top:2px solid var(--orange);border-left:2px solid var(--orange)}
+.folder-header.on{border-color:var(--orange);box-shadow:var(--glow-org)}
+.folder-chevron{font-size:10px;color:var(--orange);transition:transform .2s;flex-shrink:0}
+.folder-header.open .folder-chevron{transform:rotate(90deg)}
+.folder-icon{flex-shrink:0}
+.folder-name-input{flex:1;background:transparent;border:none;outline:none;font-family:var(--font);font-size:10px;font-weight:700;color:var(--orange);letter-spacing:.08em;caret-color:var(--lime);min-width:0}
+.folder-name-input::placeholder{color:#80400A}
+.folder-meta{font-size:7px;color:#60402A;letter-spacing:.1em;flex-shrink:0}
+.folder-actions{display:flex;gap:3px;flex-shrink:0}
+.folder-body{display:none;padding:0 0 0 12px;border-left:2px solid #FF880033;margin-left:6px}
+.folder-body.open{display:flex;flex-direction:column;gap:0}
+.folder-del-btn{width:26px;height:26px;border:1px solid var(--border);background:var(--panel);color:var(--grey);display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent;flex-shrink:0}
+.folder-del-btn:active{border-color:#FF4444;color:#FF4444}
+.folder-add-btn{width:26px;height:26px;border:1px solid var(--orange);background:#FF880011;color:var(--orange);display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent;flex-shrink:0}
+.folder-add-btn:active{background:#FF880030}
+
+/* ── UNFOLDERED LABEL ── */
+.section-label{font-size:8px;font-weight:700;letter-spacing:.2em;padding:4px 2px 8px;display:flex;align-items:center;gap:8px}
+.section-label.lime{color:var(--lime);text-shadow:var(--glow-lime)}
+.section-label.lime::after{content:'';flex:1;height:1px;background:linear-gradient(to right,var(--lime),transparent);opacity:.3}
+.section-label.mag{color:var(--magenta);text-shadow:var(--glow-mag)}
+.section-label.mag::after{content:'';flex:1;height:1px;background:linear-gradient(to right,var(--magenta),transparent);opacity:.3}
+.section-label.org{color:var(--orange);text-shadow:var(--glow-org)}
+.section-label.org::after{content:'';flex:1;height:1px;background:linear-gradient(to right,var(--orange),transparent);opacity:.3}
+
+/* ── BOTTOM BAR ── */
+.bottom-bar{position:fixed;bottom:0;left:0;right:0;height:58px;background:var(--lunar);border-top:1px solid var(--border);display:flex;align-items:center;gap:8px;padding:0 12px;z-index:200}
+.fab{height:38px;border:1px solid var(--lime);background:#C8FF0012;color:var(--lime);font-family:var(--font);font-size:8px;font-weight:700;letter-spacing:.16em;padding:0 14px;cursor:pointer;display:flex;align-items:center;gap:6px;box-shadow:var(--glow-lime);-webkit-tap-highlight-color:transparent;touch-action:manipulation;flex:1;justify-content:center;transition:all .15s}
+.fab:active{background:#C8FF0025;transform:scale(.97)}
+.fab.sec{border-color:var(--orange);background:#FF880012;color:var(--orange);box-shadow:var(--glow-org);flex:0 0 auto;padding:0 13px}
+.fab.sec:active{background:#FF880025}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:70px;left:50%;transform:translateX(-50%) translateY(14px);background:var(--panel2);border:1px solid var(--cyan);box-shadow:var(--glow-cyan);color:var(--cyan);font-size:9px;font-weight:700;letter-spacing:.18em;padding:7px 16px;opacity:0;transition:all .18s;pointer-events:none;z-index:500;white-space:nowrap}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ── MODALS ── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:400;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .18s}
+.overlay.on{opacity:1;pointer-events:all}
+.modal{background:var(--lunar);border:1px solid var(--lime);border-bottom:none;box-shadow:var(--glow-lime);width:100%;max-width:480px;padding:18px;transform:translateY(100%);transition:transform .22s}
+.overlay.on .modal{transform:translateY(0)}
+.modal.mag-modal{border-color:var(--magenta);box-shadow:var(--glow-mag)}
+.modal.red-modal{border-color:#FF4444;box-shadow:0 0 8px #FF444466,0 0 20px #FF444433}
+.modal.org-modal{border-color:var(--orange);box-shadow:var(--glow-org)}
+.m-title{font-size:10px;font-weight:700;letter-spacing:.18em;color:var(--lime);text-shadow:var(--glow-lime);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.m-title.mag{color:var(--magenta);text-shadow:var(--glow-mag)}
+.m-title.red{color:#FF4444;text-shadow:0 0 8px #FF444466}
+.m-title.org{color:var(--orange);text-shadow:var(--glow-org)}
+.m-input{width:100%;background:var(--panel);border:1px solid var(--border);outline:none;font-family:var(--font);font-size:12px;color:var(--white);padding:9px 11px;caret-color:var(--lime);margin-bottom:12px}
+.m-input:focus{border-color:var(--lime)}
+.m-sub{font-size:9px;color:#6060A0;letter-spacing:.1em;margin-bottom:14px;line-height:1.7}
+.m-actions{display:flex;gap:8px}
+.m-btn{flex:1;height:38px;border:1px solid var(--border);background:var(--panel);color:var(--grey);font-family:var(--font);font-size:8px;font-weight:700;letter-spacing:.16em;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:all .13s}
+.m-btn.confirm{border-color:var(--lime);color:var(--lime);background:#C8FF0012}
+.m-btn.danger{border-color:#FF4444;color:#FF4444;background:#FF444412}
+.m-btn.org{border-color:var(--orange);color:var(--orange);background:#FF880012}
+
+/* Sort modal list */
+.sort-list{display:flex;flex-direction:column;gap:0;margin-bottom:14px}
+.sort-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);margin-bottom:-1px;font-size:9px;font-weight:700;letter-spacing:.14em;color:var(--grey);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:all .12s}
+.sort-item:active{background:var(--panel2)}
+.sort-item.on{color:var(--lime);border-color:var(--lime);background:#C8FF0011;z-index:1;position:relative}
+.sort-dot{width:8px;height:8px;border:1px solid var(--border);flex-shrink:0}
+.sort-item.on .sort-dot{background:var(--lime);border-color:var(--lime);box-shadow:var(--glow-lime)}
+
+/* folder picker in assign modal */
+.folder-pick-list{display:flex;flex-direction:column;gap:0;margin-bottom:14px;max-height:200px;overflow-y:auto}
+.folder-pick-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--border);margin-bottom:-1px;font-size:9px;font-weight:700;letter-spacing:.12em;color:var(--grey);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.folder-pick-item:active{background:var(--panel2)}
+.folder-pick-item.on{color:var(--orange);border-color:var(--orange);background:#FF880011;z-index:1;position:relative}
+.fp-dot{width:8px;height:8px;border:1px solid var(--border);flex-shrink:0}
+.folder-pick-item.on .fp-dot{background:var(--orange);border-color:var(--orange)}
+
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="logo">
+    <svg class="logo-svg" viewBox="0 0 26 26" fill="none">
+      <path d="M19 13c0 3.59-2.91 6.5-6.5 6.5-2.05 0-3.88-.95-5.08-2.43.74.38 1.58.6 2.47.6 3.07 0 5.56-2.49 5.56-5.56 0-2.17-1.24-4.06-3.06-5.02.27-.1.55-.15.84-.15C16.32 6.94 19 9.63 19 13z" fill="#C8FF00"/>
+      <rect x="3" y="5.5" width="3" height="1.5" fill="#FF00C8"/><rect x="3" y="5.5" width="1.5" height="5" fill="#FF00C8"/>
+      <rect x="3" y="19" width="3" height="1.5" fill="#FF00C8"/><rect x="3" y="15.5" width="1.5" height="5" fill="#FF00C8"/>
+      <rect x="20" y="5.5" width="3" height="1.5" fill="#FF00C8"/><rect x="21.5" y="5.5" width="1.5" height="5" fill="#FF00C8"/>
+      <rect x="20" y="19" width="3" height="1.5" fill="#FF00C8"/><rect x="21.5" y="15.5" width="1.5" height="5" fill="#FF00C8"/>
+    </svg>
+    <div class="logo-title">CODE<em>//</em>VAULT</div>
+  </div>
+  <div class="topbar-right">
+    <button class="ib" id="searchBtn" onclick="toggleSearch()" title="Search">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="5.5" cy="5.5" r="4" stroke="currentColor" stroke-width="1.5"/><line x1="8.7" y1="8.7" x2="12.5" y2="12.5" stroke="currentColor" stroke-width="1.5"/></svg>
+    </button>
+    <button class="ib" id="sortBtn" onclick="openSortModal()" title="Sort">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><line x1="2" y1="3.5" x2="12" y2="3.5" stroke="currentColor" stroke-width="1.5"/><line x1="2" y1="7" x2="9" y2="7" stroke="currentColor" stroke-width="1.5"/><line x1="2" y1="10.5" x2="6" y2="10.5" stroke="currentColor" stroke-width="1.5"/></svg>
+    </button>
+    <button class="ib mag" onclick="exportAll()" title="Export">
+      <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <line x1="7.5" y1="1.5" x2="7.5" y2="10" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/>
+        <polyline points="4,5 7.5,1.5 11,5" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="square" stroke-linejoin="miter"/>
+        <line x1="2" y1="12.5" x2="13" y2="12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<!-- NAV TABS -->
+<nav class="nav-tabs">
+  <div class="nav-tab on" id="tab-vault" onclick="switchTab('vault')">
+    <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><rect x=".5" y=".5" width="3.5" height="3.5" stroke="currentColor" stroke-width="1.1"/><rect x="6" y=".5" width="3.5" height="3.5" stroke="currentColor" stroke-width="1.1"/><rect x=".5" y="6" width="3.5" height="3.5" stroke="currentColor" stroke-width="1.1"/><rect x="6" y="6" width="3.5" height="3.5" stroke="currentColor" stroke-width="1.1"/></svg>
+    VAULT <span class="badge" id="bv">0</span>
+  </div>
+  <div class="nav-tab org" id="tab-folders" onclick="switchTab('folders')">
+    <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M1 3h3l1-1.5h4v7.5H1z" stroke="currentColor" stroke-width="1.1" fill="none"/></svg>
+    FOLDERS <span class="badge" id="bf">0</span>
+  </div>
+  <div class="nav-tab mag" id="tab-archive" onclick="switchTab('archive')">
+    <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><rect x=".5" y="3" width="9" height="6.5" stroke="currentColor" stroke-width="1.1"/><line x1=".5" y1="3" x2="9.5" y2="3" stroke="currentColor" stroke-width="1.4"/><line x1="3.5" y1="6" x2="6.5" y2="6" stroke="currentColor" stroke-width="1.1"/></svg>
+    ARCHIVE <span class="badge" id="ba">0</span>
+  </div>
+</nav>
+
+<!-- SEARCH -->
+<div class="search-wrap" id="searchWrap">
+  <div class="search-inner">
+    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" style="color:var(--lime);flex-shrink:0"><circle cx="5" cy="5" r="3.5" stroke="currentColor" stroke-width="1.4"/><line x1="7.5" y1="7.5" x2="11" y2="11" stroke="currentColor" stroke-width="1.4"/></svg>
+    <input class="search-input" id="searchInput" placeholder="SEARCH BLOCKS..." oninput="doRender()" autocomplete="off" spellcheck="false">
+    <button class="ib" style="width:30px;height:30px" onclick="toggleSearch()">
+      <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><line x1="1" y1="1" x2="9" y2="9" stroke="currentColor" stroke-width="1.5"/><line x1="9" y1="1" x2="1" y2="9" stroke="currentColor" stroke-width="1.5"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<main class="main" id="mainEl">
+
+  <!-- VAULT VIEW -->
+  <div id="vaultView">
+    <div class="stats-row" id="statsRow">
+      <div class="stat-box"><span class="stat-n" id="sTotal">0</span><span class="stat-l">BLOCKS</span></div>
+      <div class="stat-box"><span class="stat-n" id="sLines">0</span><span class="stat-l">LINES</span></div>
+      <div class="stat-box"><span class="stat-n" id="sLangs">0</span><span class="stat-l">LANGS</span></div>
+      <div class="stat-box"><span class="stat-n" id="sFolders">0</span><span class="stat-l">FOLDERS</span></div>
+    </div>
+    <div id="vaultCards"></div>
+    <div class="empty hidden" id="emptyVault">
+      <svg width="44" height="44" viewBox="0 0 44 44" fill="none"><path d="M33 22c0 6.075-4.925 11-11 11-4.47 0-8.33-2.66-10.12-6.5.96.44 2.03.7 3.15.7 4.42 0 8-.58 8-5 0-3.1-1.74-5.8-4.3-7.2.46-.18.95-.28 1.47-.28C28.075 14.72 33 17.925 33 22z" stroke="#C8FF00" stroke-width="1.5" stroke-dasharray="3 2" fill="none"/></svg>
+      <div class="empty-title" id="emptyVaultTitle">VAULT IS EMPTY</div>
+      <div class="empty-sub" id="emptyVaultSub">NO CODE BLOCKS YET&#10;TAP + NEW BLOCK TO BEGIN</div>
+    </div>
+  </div>
+
+  <!-- FOLDERS VIEW -->
+  <div id="foldersView" class="hidden">
+    <div id="foldersContainer"></div>
+    <div class="empty hidden" id="emptyFolders">
+      <svg width="44" height="44" viewBox="0 0 44 44" fill="none"><path d="M6 14h12l4-5h16v29H6z" stroke="#FF8800" stroke-width="1.5" stroke-dasharray="3 2" fill="none"/></svg>
+      <div class="empty-title" style="color:var(--orange);text-shadow:var(--glow-org)">NO FOLDERS YET</div>
+      <div class="empty-sub">CREATE FOLDERS TO ORGANISE&#10;YOUR CODE BLOCKS</div>
+    </div>
+  </div>
+
+  <!-- ARCHIVE VIEW -->
+  <div id="archiveView" class="hidden">
+    <div class="section-label mag">ARCHIVED BLOCKS</div>
+    <div id="archiveCards"></div>
+    <div class="empty hidden" id="emptyArchive">
+      <svg width="44" height="44" viewBox="0 0 44 44" fill="none"><rect x="6" y="14" width="32" height="24" stroke="#FF00C8" stroke-width="1.5" stroke-dasharray="3 2"/><line x1="6" y1="14" x2="38" y2="14" stroke="#FF00C8" stroke-width="2"/><line x1="17" y1="25" x2="27" y2="25" stroke="#FF00C8" stroke-width="1.5"/></svg>
+      <div class="empty-title" style="color:var(--magenta);text-shadow:var(--glow-mag)">ARCHIVE EMPTY</div>
+      <div class="empty-sub">ARCHIVED BLOCKS APPEAR HERE</div>
+    </div>
+  </div>
+
+</main>
+
+<!-- BOTTOM BAR -->
+<div class="bottom-bar" id="bottomBar">
+  <button class="fab" onclick="openNewBlockModal()">
+    <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><line x1="6" y1="1" x2="6" y2="11" stroke="currentColor" stroke-width="2"/><line x1="1" y1="6" x2="11" y2="6" stroke="currentColor" stroke-width="2"/></svg>
+    NEW BLOCK
+  </button>
+  <button class="fab sec" onclick="openNewFolderModal()">
+    <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M1 4h4l1.5-2.5H11V11H1z" stroke="currentColor" stroke-width="1.3" fill="none"/><line x1="6" y1="7.5" x2="6" y2="4" stroke="currentColor" stroke-width="1.3"/><line x1="4.5" y1="5.5" x2="7.5" y2="5.5" stroke="currentColor" stroke-width="1.3"/></svg>
+    FOLDER
+  </button>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✓ COPIED</div>
+
+<!-- ══════ MODALS ══════ -->
+
+<!-- NEW BLOCK -->
+<div class="overlay" id="newBlockOverlay">
+  <div class="modal">
+    <div class="m-title">
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><line x1="6" y1="1" x2="6" y2="11" stroke="currentColor" stroke-width="2"/><line x1="1" y1="6" x2="11" y2="6" stroke="currentColor" stroke-width="2"/></svg>
+      NEW CODE BLOCK
+    </div>
+    <input class="m-input" id="newBlockName" placeholder="BLOCK NAME..." maxlength="48" autocomplete="off" spellcheck="false">
+    <div class="m-actions">
+      <button class="m-btn" onclick="closeOverlay('newBlockOverlay')">CANCEL</button>
+      <button class="m-btn confirm" onclick="createBlock()">CREATE</button>
+    </div>
+  </div>
+</div>
+
+<!-- NEW FOLDER -->
+<div class="overlay" id="newFolderOverlay">
+  <div class="modal org-modal">
+    <div class="m-title org">
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M1 4h4l1.5-2.5H11V11H1z" stroke="currentColor" stroke-width="1.3" fill="none"/></svg>
+      NEW FOLDER
+    </div>
+    <input class="m-input" id="newFolderName" placeholder="FOLDER NAME..." maxlength="32" autocomplete="off" spellcheck="false">
+    <div class="m-actions">
+      <button class="m-btn" onclick="closeOverlay('newFolderOverlay')">CANCEL</button>
+      <button class="m-btn org" onclick="createFolder()">CREATE</button>
+    </div>
+  </div>
+</div>
+
+<!-- ASSIGN FOLDER -->
+<div class="overlay" id="assignFolderOverlay">
+  <div class="modal org-modal">
+    <div class="m-title org">
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M1 4h4l1.5-2.5H11V11H1z" stroke="currentColor" stroke-width="1.3" fill="none"/></svg>
+      ASSIGN TO FOLDER
+    </div>
+    <div class="folder-pick-list" id="folderPickList"></div>
+    <div class="m-actions">
+      <button class="m-btn" onclick="closeOverlay('assignFolderOverlay')">CANCEL</button>
+      <button class="m-btn org" onclick="confirmAssignFolder()">ASSIGN</button>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE BLOCK -->
+<div class="overlay" id="deleteOverlay">
+  <div class="modal red-modal">
+    <div class="m-title red">
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><line x1="2" y1="2" x2="10" y2="10" stroke="currentColor" stroke-width="2"/><line x1="10" y1="2" x2="2" y2="10" stroke="currentColor" stroke-width="2"/></svg>
+      DELETE BLOCK?
+    </div>
+    <div class="m-sub">THIS CANNOT BE UNDONE. ALL CODE WILL BE LOST.</div>
+    <div class="m-actions">
+      <button class="m-btn" onclick="closeOverlay('deleteOverlay')">CANCEL</button>
+      <button class="m-btn danger" onclick="confirmDelete()">DELETE</button>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE FOLDER -->
+<div class="overlay" id="deleteFolderOverlay">
+  <div class="modal red-modal">
+    <div class="m-title red">
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><line x1="2" y1="2" x2="10" y2="10" stroke="currentColor" stroke-width="2"/><line x1="10" y1="2" x2="2" y2="10" stroke="currentColor" stroke-width="2"/></svg>
+      DELETE FOLDER?
+    </div>
+    <div class="m-sub">BLOCKS INSIDE WILL BE UNASSIGNED. FOLDER ONLY IS DELETED.</div>
+    <div class="m-actions">
+      <button class="m-btn" onclick="closeOverlay('deleteFolderOverlay')">CANCEL</button>
+      <button class="m-btn danger" onclick="confirmDeleteFolder()">DELETE</button>
+    </div>
+  </div>
+</div>
+
+<!-- SORT MODAL -->
+<div class="overlay" id="sortOverlay">
+  <div class="modal">
+    <div class="m-title">SORT ORDER</div>
+    <div class="sort-list" id="sortList"></div>
+    <div class="m-actions">
+      <button class="m-btn confirm" onclick="closeOverlay('sortOverlay')">DONE</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════
+//  DATA MODEL
+// ══════════════════════════════════════════════════
+const SK = 'cv_blocks_v3';
+const FK = 'cv_folders_v1';
+const SORT_SK = 'cv_sort';
+const COLLAPSE_SK = 'cv_collapse';
+
+let blocks = [];
+let folders = [];
+let minimised = new Set(); // block ids
+let activeTab = 'vault';
+let sortMode = localStorage.getItem(SORT_SK) || 'newest';
+let searchOn = false;
+let deleteTgt = null;
+let deleteFolderTgt = null;
+let assignTgt = null;
+let assignChoice = null;
+
+const LANGS = ['JS','TS','PY','JAVA','CSS','HTML','SQL','BASH','JSON','C++','GO','RUST','PHP','SWIFT','KT','MD','OTHER'];
+const SORT_OPTIONS = [
+  {k:'newest', l:'NEWEST FIRST'},
+  {k:'oldest', l:'OLDEST FIRST'},
+  {k:'name',   l:'NAME A → Z'},
+  {k:'lines',  l:'MOST LINES'}
+];
+
+function genId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+
+function save(){
+  localStorage.setItem(SK, JSON.stringify(blocks));
+  localStorage.setItem(FK, JSON.stringify(folders));
+  localStorage.setItem(COLLAPSE_SK, JSON.stringify([...minimised]));
+}
+
+function load(){
+  try{blocks=JSON.parse(localStorage.getItem(SK))||[];}catch{blocks=[]}
+  try{folders=JSON.parse(localStorage.getItem(FK))||[];}catch{folders=[]}
+  try{minimised=new Set(JSON.parse(localStorage.getItem(COLLAPSE_SK))||[]);}catch{minimised=new Set()}
+}
+
+// ══════════════════════════════════════════════════
+//  RENDER ENGINE
+// ══════════════════════════════════════════════════
+const LANG_COLORS = {JS:'#F7DF1E',TS:'#3178C6',PY:'#3572A5',HTML:'#E34C26',CSS:'#563D7C',SQL:'#DA5749',BASH:'#89E051',JSON:'#40BFB0','C++':'#F34B7D',GO:'#00ADD8',RUST:'#DEA584',JAVA:'#B07219',PHP:'#777BB4',SWIFT:'#FA7343',KT:'#7F52FF',MD:'#083FA1',OTHER:'#6060A0'};
+
+function sortBlocks(arr){
+  return [...arr].sort((a,b)=>{
+    if(sortMode==='newest') return b.createdAt-a.createdAt;
+    if(sortMode==='oldest') return a.createdAt-b.createdAt;
+    if(sortMode==='name')   return a.name.localeCompare(b.name);
+    if(sortMode==='lines')  return lineCount(b)-lineCount(a);
+    return 0;
+  });
+}
+
+function lineCount(b){return b.code?(b.code.split('\n').length):0}
+
+function doRender(){
+  updateBadges();
+  updateStats();
+  if(activeTab==='vault')   renderVault();
+  if(activeTab==='folders') renderFolders();
+  if(activeTab==='archive') renderArchive();
+}
+
+function renderVault(){
+  const q = searchOn ? document.getElementById('searchInput').value.toLowerCase() : '';
+  let items = blocks.filter(b=>!b.archived);
+  if(q) items = items.filter(b=>b.name.toLowerCase().includes(q)||b.code.toLowerCase().includes(q)||b.lang.toLowerCase().includes(q));
+  items = sortBlocks(items);
+
+  const c = document.getElementById('vaultCards');
+  c.innerHTML = items.map(b=>cardHTML(b,false)).join('');
+  document.getElementById('emptyVault').classList.toggle('hidden', items.length>0);
+  if(q&&items.length===0){
+    document.getElementById('emptyVaultTitle').textContent='NO RESULTS';
+    document.getElementById('emptyVaultSub').textContent='TRY A DIFFERENT QUERY';
+  } else {
+    document.getElementById('emptyVaultTitle').textContent='VAULT IS EMPTY';
+    document.getElementById('emptyVaultSub').textContent='NO CODE BLOCKS YET\nTAP + NEW BLOCK TO BEGIN';
+  }
+  bindCardEvents();
+}
+
+function renderFolders(){
+  const c = document.getElementById('foldersContainer');
+  const unfoldered = sortBlocks(blocks.filter(b=>!b.archived&&!b.folderId));
+  const html = [];
+
+  // Folders first
+  for(const f of folders){
+    const fBlocks = sortBlocks(blocks.filter(b=>!b.archived&&b.folderId===f.id));
+    const isOpen = f.open!==false;
+    html.push(`
+    <div class="folder-wrap" id="fw-${f.id}">
+      <div class="folder-header ${isOpen?'open':''}" id="fh-${f.id}" onclick="toggleFolder('${f.id}')">
+        <span class="folder-chevron">▸</span>
+        <svg class="folder-icon" width="14" height="12" viewBox="0 0 14 12" fill="none" style="color:var(--orange);flex-shrink:0"><path d="M1 3h4l1.5-2H13v9H1z" stroke="currentColor" stroke-width="1.2" fill="none"/></svg>
+        <input class="folder-name-input" value="${esc(f.name)}" placeholder="FOLDER NAME"
+          oninput="updateFolderName('${f.id}',this.value)"
+          onclick="event.stopPropagation()"
+          maxlength="32" spellcheck="false">
+        <span class="folder-meta">${fBlocks.length} BLOCK${fBlocks.length!==1?'S':''}</span>
+        <div class="folder-actions" onclick="event.stopPropagation()">
+          <button class="folder-add-btn" onclick="openNewBlockInFolder('${f.id}')" title="Add block">
+            <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><line x1="5" y1="1" x2="5" y2="9" stroke="currentColor" stroke-width="1.5"/><line x1="1" y1="5" x2="9" y2="5" stroke="currentColor" stroke-width="1.5"/></svg>
+          </button>
+          <button class="folder-del-btn" onclick="askDeleteFolder('${f.id}')" title="Delete folder">
+            <svg width="9" height="9" viewBox="0 0 9 9" fill="none"><line x1="1" y1="1" x2="8" y2="8" stroke="currentColor" stroke-width="1.5"/><line x1="8" y1="1" x2="1" y2="8" stroke="currentColor" stroke-width="1.5"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="folder-body ${isOpen?'open':''}" id="fb-${f.id}">
+        ${fBlocks.length ? fBlocks.map(b=>cardHTML(b,false)).join('') : '<div style="padding:12px 10px;font-size:9px;color:#40406A;letter-spacing:.1em">EMPTY FOLDER — TAP + TO ADD</div>'}
+      </div>
+    </div>`);
+  }
+
+  // Unfoldered
+  if(unfoldered.length){
+    html.push(`<div class="section-label lime" style="margin-top:${folders.length?'8px':'0'}">UNFOLDERED</div>`);
+    html.push(unfoldered.map(b=>cardHTML(b,false)).join(''));
+  }
+
+  c.innerHTML = html.join('');
+  document.getElementById('emptyFolders').classList.toggle('hidden', folders.length>0||unfoldered.length>0);
+  bindCardEvents();
+}
+
+function renderArchive(){
+  const q = searchOn ? document.getElementById('searchInput').value.toLowerCase() : '';
+  let items = blocks.filter(b=>b.archived);
+  if(q) items = items.filter(b=>b.name.toLowerCase().includes(q)||b.code.toLowerCase().includes(q)||b.lang.toLowerCase().includes(q));
+  items = sortBlocks(items);
+  const c = document.getElementById('archiveCards');
+  c.innerHTML = items.map(b=>cardHTML(b,true)).join('');
+  document.getElementById('emptyArchive').classList.toggle('hidden', items.length>0);
+  bindCardEvents();
+}
+
+// ── CARD HTML ──
+function cardHTML(b, isArchive){
+  const lc = lineCount(b)||1;
+  const date = new Date(b.createdAt).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'2-digit'}).toUpperCase();
+  const isMin = minimised.has(b.id);
+  const langColor = LANG_COLORS[b.lang]||'#6060A0';
+
+  const lnHtml = Array.from({length:lc},(_,i)=>i+1).join('\n');
+
+  const archiveBtns = `
+    <button class="mb copy" onclick="copyCode('${b.id}')" title="Copy">
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="3.5" y="3.5" width="7" height="7" stroke="currentColor" stroke-width="1.2"/><rect x=".5" y=".5" width="7" height="7" stroke="currentColor" stroke-width="1.2" fill="var(--panel2)"/></svg>
+    </button>
+    <button class="mb restore" onclick="restoreBlock('${b.id}')" title="Restore">
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><polyline points="2,7 6,3 10,7" stroke="currentColor" stroke-width="1.4" fill="none"/><line x1="6" y1="3" x2="6" y2="11" stroke="currentColor" stroke-width="1.4"/></svg>
+    </button>
+    <button class="mb del" onclick="askDelete('${b.id}')" title="Delete">
+      <svg width="9" height="9" viewBox="0 0 9 9" fill="none"><line x1="1" y1="1" x2="8" y2="8" stroke="currentColor" stroke-width="1.6"/><line x1="8" y1="1" x2="1" y2="8" stroke="currentColor" stroke-width="1.6"/></svg>
+    </button>`;
+
+  const vaultBtns = `
+    <button class="mb minimize ${isMin?'on':''}" onclick="toggleMinimise('${b.id}')" title="${isMin?'Expand':'Collapse'}">
+      <svg width="11" height="11" viewBox="0 0 11 11" fill="none">${isMin
+        ?'<line x1="1" y1="5.5" x2="10" y2="5.5" stroke="currentColor" stroke-width="1.5"/><line x1="5.5" y1="1" x2="5.5" y2="10" stroke="currentColor" stroke-width="1.5"/>'
+        :'<line x1="1" y1="5.5" x2="10" y2="5.5" stroke="currentColor" stroke-width="1.5"/>'}
+      </svg>
+    </button>
+    <button class="mb copy" onclick="copyCode('${b.id}')" title="Copy">
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="3.5" y="3.5" width="7" height="7" stroke="currentColor" stroke-width="1.2"/><rect x=".5" y=".5" width="7" height="7" stroke="currentColor" stroke-width="1.2" fill="var(--panel2)"/></svg>
+    </button>
+    <button class="mb folder-assign" onclick="openAssignFolder('${b.id}')" title="Assign folder">
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M1 3.5h3.5l1.3-2H11v9H1z" stroke="currentColor" stroke-width="1.2" fill="none"/></svg>
+    </button>
+    <button class="mb arch" onclick="archiveBlock('${b.id}')" title="Archive">
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x=".5" y="4.5" width="11" height="7" stroke="currentColor" stroke-width="1.2"/><line x1=".5" y1="4.5" x2="11.5" y2="4.5" stroke="currentColor" stroke-width="1.5"/><line x1="4" y1="7.5" x2="8" y2="7.5" stroke="currentColor" stroke-width="1.2"/></svg>
+    </button>
+    <button class="mb del" onclick="askDelete('${b.id}')" title="Delete">
+      <svg width="9" height="9" viewBox="0 0 9 9" fill="none"><line x1="1" y1="1" x2="8" y2="8" stroke="currentColor" stroke-width="1.6"/><line x1="8" y1="1" x2="1" y2="8" stroke="currentColor" stroke-width="1.6"/></svg>
+    </button>`;
+
+  const langChips = LANGS.map(l=>`<div class="lang-chip ${b.lang===l?'on':''}" data-block="${b.id}" data-lang="${l}">${l}</div>`).join('');
+
+  const folderTag = b.folderId ? (() => {
+    const f = folders.find(x=>x.id===b.folderId);
+    return f ? `<span style="font-size:7px;color:var(--orange);letter-spacing:.08em;margin-left:4px">[${esc(f.name)}]</span>` : '';
+  })() : '';
+
+  return `
+  <div class="code-card ${isArchive?'archived':''} ${isMin?'minimised':''}" id="card-${b.id}">
+    <div class="card-header">
+      <span class="card-lang-badge" style="border-color:${langColor}22;color:${langColor}">${b.lang}</span>
+      <input class="card-name-input" value="${esc(b.name)}" placeholder="UNTITLED BLOCK"
+        oninput="updateName('${b.id}',this.value)"
+        maxlength="48" spellcheck="false" autocomplete="off">
+      ${folderTag}
+      <div class="card-header-btns">${isArchive?archiveBtns:vaultBtns}</div>
+    </div>
+    ${!isMin ? `
+    ${!isArchive ? `<div class="lang-row">${langChips}</div>` : ''}
+    <div class="code-body">
+      <div class="line-nums" id="ln-${b.id}">${lnHtml}</div>
+      <textarea class="code-textarea" id="ta-${b.id}"
+        spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"
+        placeholder="// PASTE OR TYPE CODE HERE..."
+        ${isArchive?'readonly':''}
+        >${esc(b.code)}</textarea>
+    </div>
+    <div class="card-footer">
+      <span class="card-meta"><span id="lc-${b.id}">${lc}</span> LINES · ${b.code?b.code.length:0} CH</span>
+      <span class="card-meta">${date}</span>
+    </div>` : ''}
+  </div>`;
+}
+
+// ── BIND EVENTS ──
+function bindCardEvents(){
+  // Textareas
+  document.querySelectorAll('.code-textarea').forEach(ta=>{
+    const id = ta.id.replace('ta-','');
+    
+    // sync line nums to scroll via scrollTop to prevent element overlap
+    const ln = document.getElementById('ln-'+id);
+    if(ln){
+      ta.addEventListener('scroll', () => { 
+        ln.scrollTop = ta.scrollTop; 
+      });
+    }
+    
+    // editable blocks only events
+    if(!ta.hasAttribute('readonly')){
+      // focus glow
+      ta.addEventListener('focus',()=>{
+        document.querySelectorAll('.code-card').forEach(c=>c.classList.remove('glow-active'));
+        ta.closest('.code-card').classList.add('glow-active');
+      });
+      // tab key
+      ta.addEventListener('keydown',e=>{
+        if(e.key==='Tab'){
+          e.preventDefault();
+          const s=ta.selectionStart,en=ta.selectionEnd;
+          ta.value=ta.value.substring(0,s)+'  '+ta.value.substring(en);
+          ta.selectionStart=ta.selectionEnd=s+2;
+          updateCode(id,ta.value);
+        }
+      });
+      // live update
+      ta.addEventListener('input',()=>updateCode(id,ta.value));
+    }
+  });
+
+  // lang chips
+  document.querySelectorAll('.lang-chip').forEach(chip=>{
+    chip.addEventListener('click',()=>setLang(chip.dataset.block,chip.dataset.lang));
+  });
+}
+
+function esc(s){
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ══════════════════════════════════════════════════
+//  ACTIONS — BLOCKS
+// ══════════════════════════════════════════════════
+function updateName(id,v){
+  const b=blocks.find(x=>x.id===id);
+  if(b){b.name=v;save();}
+}
+
+function updateCode(id,v){
+  const b=blocks.find(x=>x.id===id);
+  if(!b)return;
+  b.code=v;
+  save();
+  // live line nums
+  const lc = v?v.split('\n').length:1;
+  const ln = document.getElementById('ln-'+id);
+  if(ln) {
+    ln.textContent = Array.from({length:lc},(_,i)=>i+1).join('\n');
+    // Ensure scroll retains sync on structural change
+    const ta = document.getElementById('ta-'+id);
+    if(ta) ln.scrollTop = ta.scrollTop;
+  }
+  const lcel = document.getElementById('lc-'+id);
+  if(lcel) lcel.textContent=lc;
+}
+
+function setLang(id,lang){
+  const b=blocks.find(x=>x.id===id);
+  if(!b)return;
+  b.lang=lang;save();
+  const card=document.getElementById('card-'+id);
+  if(!card)return;
+  const col=LANG_COLORS[lang]||'#6060A0';
+  const badge=card.querySelector('.card-lang-badge');
+  if(badge){badge.textContent=lang;badge.style.color=col;badge.style.borderColor=col+'22';}
+  card.querySelectorAll('.lang-chip').forEach(c=>{
+    c.classList.toggle('on',c.dataset.lang===lang);
+  });
+}
+
+function copyCode(id){
+  const b=blocks.find(x=>x.id===id);
+  if(!b)return;
+  const t=b.code||'';
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(()=>showToast('✓ COPIED')).catch(()=>fbCopy(t));
+  } else fbCopy(t);
+}
+
+function fbCopy(t){
+  const el=document.createElement('textarea');
+  el.value=t;el.style.cssText='position:fixed;top:-999px;opacity:0';
+  document.body.appendChild(el);el.select();document.execCommand('copy');
+  document.body.removeChild(el);showToast('✓ COPIED');
+}
+
+function toggleMinimise(id){
+  if(minimised.has(id)) minimised.delete(id); else minimised.add(id);
+  save();doRender();
+}
+
+function archiveBlock(id){
+  const b=blocks.find(x=>x.id===id);
+  if(b){b.archived=true;b.archivedAt=Date.now();save();doRender();}
+}
+
+function restoreBlock(id){
+  const b=blocks.find(x=>x.id===id);
+  if(b){b.archived=false;delete b.archivedAt;save();doRender();}
+}
+
+function askDelete(id){deleteTgt=id;openOverlay('deleteOverlay')}
+function confirmDelete(){
+  if(!deleteTgt)return;
+  blocks=blocks.filter(x=>x.id!==deleteTgt);
+  minimised.delete(deleteTgt);
+  deleteTgt=null;save();closeOverlay('deleteOverlay');doRender();
+}
+
+// ══════════════════════════════════════════════════
+//  ACTIONS — FOLDERS
+// ══════════════════════════════════════════════════
+function updateFolderName(id,v){
+  const f=folders.find(x=>x.id===id);
+  if(f){f.name=v;save();}
+}
+
+function toggleFolder(id){
+  const f=folders.find(x=>x.id===id);
+  if(!f)return;
+  f.open=!(f.open!==false);
+  save();
+  const fh=document.getElementById('fh-'+id);
+  const fb=document.getElementById('fb-'+id);
+  if(fh)fh.classList.toggle('open',f.open);
+  if(fb)fb.classList.toggle('open',f.open);
+}
+
+function askDeleteFolder(id){deleteFolderTgt=id;openOverlay('deleteFolderOverlay')}
+function confirmDeleteFolder(){
+  if(!deleteFolderTgt)return;
+  // unassign blocks
+  blocks.filter(b=>b.folderId===deleteFolderTgt).forEach(b=>delete b.folderId);
+  folders=folders.filter(x=>x.id!==deleteFolderTgt);
+  deleteFolderTgt=null;save();closeOverlay('deleteFolderOverlay');doRender();
+}
+
+function openNewBlockInFolder(folderId){
+  // Store pending folder assignment
+  window._pendingFolder=folderId;
+  document.getElementById('newBlockName').value='';
+  openOverlay('newBlockOverlay');
+  setTimeout(()=>document.getElementById('newBlockName').focus(),250);
+}
+
+// Assign folder modal
+function openAssignFolder(blockId){
+  assignTgt=blockId;
+  const b=blocks.find(x=>x.id===blockId);
+  assignChoice=b?b.folderId||null:null;
+  const list=document.getElementById('folderPickList');
+  const noneOn=!assignChoice;
+  list.innerHTML=`
+    <div class="folder-pick-item ${noneOn?'on':''}" data-fid="null" onclick="selectFolderPick(null,this)">
+      <div class="fp-dot"></div>NONE (UNFOLDERED)
+    </div>
+    ${folders.map(f=>`
+    <div class="folder-pick-item ${assignChoice===f.id?'on':''}" data-fid="${f.id}" onclick="selectFolderPick('${f.id}',this)">
+      <div class="fp-dot"></div>${esc(f.name)}
+    </div>`).join('')}`;
+  openOverlay('assignFolderOverlay');
+}
+
+function selectFolderPick(fid,el){
+  assignChoice=fid;
+  document.querySelectorAll('.folder-pick-item').forEach(x=>x.classList.remove('on'));
+  el.classList.add('on');
+}
+
+function confirmAssignFolder(){
+  if(!assignTgt)return;
+  const b=blocks.find(x=>x.id===assignTgt);
+  if(b){
+    if(assignChoice&&assignChoice!=='null') b.folderId=assignChoice;
+    else delete b.folderId;
+    save();
+  }
+  assignTgt=null;assignChoice=null;
+  closeOverlay('assignFolderOverlay');doRender();
+}
+
+// ══════════════════════════════════════════════════
+//  CREATE
+// ══════════════════════════════════════════════════
+function openNewBlockModal(){
+  window._pendingFolder=null;
+  document.getElementById('newBlockName').value='';
+  openOverlay('newBlockOverlay');
+  setTimeout(()=>document.getElementById('newBlockName').focus(),250);
+}
+
+function createBlock(){
+  const name=(document.getElementById('newBlockName').value.trim()||'UNTITLED BLOCK').toUpperCase();
+  const block={id:genId(),name,code:'',lang:'JS',archived:false,createdAt:Date.now()};
+  if(window._pendingFolder) block.folderId=window._pendingFolder;
+  window._pendingFolder=null;
+  blocks.unshift(block);
+  save();closeOverlay('newBlockOverlay');
+  if(activeTab==='archive') switchTab('vault');
+  doRender();
+  setTimeout(()=>{const ta=document.getElementById('ta-'+block.id);if(ta)ta.focus();},120);
+}
+
+function openNewFolderModal(){
+  document.getElementById('newFolderName').value='';
+  openOverlay('newFolderOverlay');
+  setTimeout(()=>document.getElementById('newFolderName').focus(),250);
+}
+
+function createFolder(){
+  const name=(document.getElementById('newFolderName').value.trim()||'NEW FOLDER').toUpperCase();
+  folders.push({id:genId(),name,open:true,createdAt:Date.now()});
+  save();closeOverlay('newFolderOverlay');
+  if(activeTab!=='folders') switchTab('folders');
+  doRender();
+}
+
+document.getElementById('newBlockName').addEventListener('keydown',e=>{if(e.key==='Enter')createBlock()});
+document.getElementById('newFolderName').addEventListener('keydown',e=>{if(e.key==='Enter')createFolder()});
+
+// ══════════════════════════════════════════════════
+//  OVERLAY HELPERS
+// ══════════════════════════════════════════════════
+function openOverlay(id){document.getElementById(id).classList.add('on')}
+function closeOverlay(id){document.getElementById(id).classList.remove('on')}
+document.querySelectorAll('.overlay').forEach(ov=>{
+  ov.addEventListener('click',function(e){if(e.target===this)closeOverlay(this.id)});
+});
+
+// ══════════════════════════════════════════════════
+//  TAB SWITCHING
+// ══════════════════════════════════════════════════
+function switchTab(t){
+  activeTab=t;
+  ['vault','folders','archive'].forEach(n=>{
+    document.getElementById('tab-'+n).classList.toggle('on',n===t);
+    document.getElementById(n+'View').classList.toggle('hidden',n!==t);
+  });
+  // bottom bar only in vault and folders
+  document.getElementById('bottomBar').style.display=(t==='archive')?'none':'flex';
+  document.getElementById('mainEl').style.bottom=(t==='archive')?'0':'58px';
+  doRender();
+}
+
+// ══════════════════════════════════════════════════
+//  SORT MODAL
+// ══════════════════════════════════════════════════
+function openSortModal(){
+  const list=document.getElementById('sortList');
+  list.innerHTML=SORT_OPTIONS.map(o=>`
+    <div class="sort-item ${sortMode===o.k?'on':''}" onclick="setSort('${o.k}')">
+      <div class="sort-dot"></div>${o.l}
+    </div>`).join('');
+  openOverlay('sortOverlay');
+}
+
+function setSort(k){
+  sortMode=k;
+  localStorage.setItem(SORT_SK,k);
+  // refresh sort list UI
+  document.querySelectorAll('.sort-item').forEach(el=>{
+    el.classList.toggle('on',el.textContent.trim()===SORT_OPTIONS.find(o=>o.k===k).l);
+  });
+  // re-highlight
+  document.querySelectorAll('.sort-item').forEach((el,i)=>{
+    el.classList.toggle('on',SORT_OPTIONS[i].k===k);
+  });
+  doRender();
+}
+
+// ══════════════════════════════════════════════════
+//  SEARCH
+// ══════════════════════════════════════════════════
+function toggleSearch(){
+  searchOn=!searchOn;
+  document.getElementById('searchWrap').classList.toggle('on',searchOn);
+  document.getElementById('searchBtn').classList.toggle('on',searchOn);
+  document.getElementById('mainEl').classList.toggle('search-open',searchOn);
+  if(searchOn) setTimeout(()=>document.getElementById('searchInput').focus(),150);
+  else{document.getElementById('searchInput').value='';doRender();}
+}
+
+// ══════════════════════════════════════════════════
+//  STATS & BADGES
+// ══════════════════════════════════════════════════
+function updateBadges(){
+  document.getElementById('bv').textContent=blocks.filter(b=>!b.archived).length;
+  document.getElementById('bf').textContent=folders.length;
+  document.getElementById('ba').textContent=blocks.filter(b=>b.archived).length;
+}
+
+function updateStats(){
+  const v=blocks.filter(b=>!b.archived);
+  const tl=v.reduce((s,b)=>s+lineCount(b),0);
+  const langs=new Set(v.map(b=>b.lang)).size;
+  document.getElementById('sTotal').textContent=v.length;
+  document.getElementById('sLines').textContent=tl>9999?(tl/1000).toFixed(1)+'K':tl;
+  document.getElementById('sLangs').textContent=langs;
+  document.getElementById('sFolders').textContent=folders.length;
+}
+
+// ══════════════════════════════════════════════════
+//  TOAST
+// ══════════════════════════════════════════════════
+let toastTimer=null;
+function showToast(msg='✓ COPIED'){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('on');
+  if(toastTimer)clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('on'),1800);
+}
+
+// ══════════════════════════════════════════════════
+//  EXPORT
+// ══════════════════════════════════════════════════
+function exportAll(){
+  const v=blocks.filter(b=>!b.archived);
+  if(!v.length){showToast('NO BLOCKS');return;}
+  let out=`// CODE//VAULT EXPORT — ${new Date().toISOString()}\n// ${v.length} BLOCKS, ${folders.length} FOLDERS\n\n`;
+  // group by folder
+  for(const f of folders){
+    const fb=v.filter(b=>b.folderId===f.id);
+    if(!fb.length)continue;
+    out+=`${'═'.repeat(52)}\n// FOLDER: ${f.name}\n${'═'.repeat(52)}\n\n`;
+    fb.forEach((b,i)=>{out+=`${'─'.repeat(48)}\n// ${b.name} · ${b.lang}\n${'─'.repeat(48)}\n${b.code}\n\n`;});
+  }
+  const unf=v.filter(b=>!b.folderId);
+  if(unf.length){
+    out+=`${'═'.repeat(52)}\n// UNFOLDERED\n${'═'.repeat(52)}\n\n`;
+    unf.forEach(b=>{out+=`${'─'.repeat(48)}\n// ${b.name} · ${b.lang}\n${'─'.repeat(48)}\n${b.code}\n\n`;});
+  }
+  const blob=new Blob([out],{type:'text/plain'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=`codevault-${Date.now()}.txt`;a.click();
+  URL.revokeObjectURL(url);showToast('✓ EXPORTED');
+}
+
+// ══════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════
+load();
+doRender();
+</script>
+</body>
+</html>
